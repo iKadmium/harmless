@@ -40,16 +40,19 @@ one lands, add its build, run and test commands here.
 1. **Never commit retail game data**: no `.rez`, movies, sounds, textures,
    disc images or files extracted from them, including as test fixtures. Make
    synthetic fixtures. This repository is public.
-2. **Do not import third-party or Monolith source until the licensing decision
-   in `docs/architecture.md` is settled by the project owner.** None of the
-   four reference repositories has an overall open-source licence. Reading them is
-   fine.
+2. **Check before importing code.** Distributing Monolith-derived source and
+   binaries is approved by the project owner (decision 1 in
+   `docs/architecture.md`). Do not import from a reference project until the
+   owner confirms its maintainers have replied. Prefer learning from the
+   references and writing our own code.
 3. **Record provenance.** Anything derived from a reference names the project,
    commit and path in the commit message, and in the file header when a file is
-   substantially derived.
+   substantially derived. Our own new files carry
+   `SPDX-License-Identifier: GPL-3.0-or-later`; never put that on code that is
+   not ours. See [LICENSING.md](LICENSING.md).
 4. **No proprietary middleware** (Miles, Bink, DirectMusic DLLs, GameSpy, WON).
-   GPL code, OpenMiles included, needs the owner's agreement first, because it
-   may not be compatible with Monolith's terms.
+   Third-party GPL code, OpenMiles included, needs the owner's agreement first:
+   its authors have not permitted combining it with Monolith's code.
 5. **Do not circumvent copy protection.** Retail NOLF2's `Lithtech.exe` is
    SecuROM-wrapped; nothing here needs it.
 
