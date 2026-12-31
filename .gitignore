@@ -1,0 +1,14 @@
+# Retail game data and disc images: never commit (see AGENTS.md)
+*.rez
+*.REZ
+*.iso
+*.bik
+*.BIK
+/gamedata/
+
+# Read-only clones of the reference projects
+/references/
+
+# Build output
+/build*/
+/out/
