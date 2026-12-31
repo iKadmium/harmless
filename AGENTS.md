@@ -48,8 +48,8 @@ one lands, add its build, run and test commands here.
 3. **Record provenance.** Anything derived from a reference names the project,
    commit and path in the commit message, and in the file header when a file is
    substantially derived. Our own new files carry
-   `SPDX-License-Identifier: GPL-3.0-or-later`; never put that on code that is
-   not ours. See [LICENSING.md](LICENSING.md).
+   the two-line licence header from [LICENSING.md](LICENSING.md); never put it on
+   code that is not ours.
 4. **No proprietary middleware** (Miles, Bink, DirectMusic DLLs, GameSpy, WON).
    Third-party GPL code, OpenMiles included, needs the owner's agreement first:
    its authors have not permitted combining it with Monolith's code.

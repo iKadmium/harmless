@@ -63,14 +63,14 @@ These belong to the project owner. Record the outcome here.
   data, no commercial use, no real market harm), not a finding that it is
   licensed. Before importing from a reference project, we ask its maintainers
   and wait for a reply.
-- **2. Our own code** is GPL-3.0-or-later. See `LICENSING.md`.
+- **2. Our own code** is GPL-3.0-or-later, with a section 7 exception that allows
+  combining it with LithTech and NOLF code. See `LICENSING.md`.
 
 **Still open**
 
 | # | Decision | Options | Recommendation |
 |---|---|---|---|
-| 2a | GPL exception for linking with Monolith-derived code. Without one, the GPL does not let others distribute builds that combine the two, and outside contributions would bind us the same way | add an additional permission under GPLv3 section 7; or no exception | add it before accepting outside contributions |
-| 2b | Where the engine source comes from. "Write our own" covers the platform layer, renderers, audio and tools, but not the engines: NOLF1's exists only as nolfsrc's reconstruction | import the engines, write the rest ourselves; or rewrite the engines | import |
+| 2a | Where the engine source comes from. "Write our own" covers the platform layer, renderers, audio and tools, but not the engines: NOLF1's exists only as nolfsrc's reconstruction | import the engines, write the rest ourselves; or rewrite the engines | import |
 | 3 | GPU API | SDL_GPU; OpenGL ES 3 / OpenGL 3.3; Vulkan | SDL_GPU, after a test on the weakest Android handheld we intend to support |
 | 4 | Retail compatibility of saves and multiplayer | required, best effort, none | best effort, not blocking |
 | 5 | Supported editions | NOLF1 GOTY 1.003 and NOLF2 1.3 only, or more | those two first; the references cover exactly these |
