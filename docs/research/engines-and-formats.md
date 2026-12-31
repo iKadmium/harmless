@@ -1,0 +1,109 @@
+# Engines and formats
+
+Read from source at the commits in `reference-projects.md`; not checked
+against retail data files.
+
+## Two engines, not one
+
+| | NOLF1 | NOLF2 |
+|---|---|---|
+| Engine | LithTech 2.2 | LithTech Jupiter |
+| Game API | structs of function pointers (`ILTClient`, `ILTServer`) | C++ interfaces found through a master database |
+| World (`.dat`) version | 66 | 85 |
+| Models | chunked, versions 9 to 12 | `.ltb`, LTB version 9, model versions 23 to 25 |
+| Textures (`.dtx`) version | -5 | -5 |
+| Archives | `.rez` version 1 | `.rez` version 1 |
+| Renderer | Direct3D 7, in a DLL (`d3d.ren`) | Direct3D 8, linked into the executable |
+| Sound | Miles | DirectSound 8 driver DLL (`snddrv.dll`) |
+| Music | DirectMusic with its own DLS banks | DirectMusic, wave tracks only (see below) |
+| Movies | Bink | Bink |
+| Default UDP port | 27888 | 27888 |
+
+nolf2src's survey confirms that neither engine loads the other's worlds or
+models. Running NOLF1 on Jupiter would mean converting its data and rewriting
+its game code, so we need both engines. Archives, textures and the platform
+layer are the realistic sharing points.
+
+## Shape of both games
+
+A client executable hosts everything. In single player it also runs the server
+in-process, and the two sides talk through messages.
+
+| Module | NOLF1 | NOLF2 |
+|---|---|---|
+| Engine | `lithtech.exe` | `Lithtech.exe` |
+| Client game code | `CShell.dll` | `CShell.dll` |
+| Server game code | `Object.lto` | `Object.lto` |
+| Client effects | in `CShell.dll` | `ClientFx.fxd` |
+| Strings, cursors | `CRes.dll` | `CRes.dll` |
+| Standalone server | `server.dll` + `NolfServ.exe` | `server.dll` + `NOLF2Srv.exe` |
+
+The engine loads the game modules by name and looks up their entry points. UI
+text is in Win32 string tables: either parse the retail PE file, as the macOS
+port does, or generate our own tables from the source `.rc` files.
+
+## Retail data
+
+- NOLF1 GOTY: `NOLF.REZ`, `NOLF2.REZ` (**a NOLF1 archive, despite the name**),
+  `NOLFGOTY.REZ`, `NOLFCRES003.REZ`, `nolfu003.rez` and others. About 1.1 GB.
+- NOLF2: `GAME.REZ`, `GAME2.REZ`, `SOUND.REZ`, `GAMEDLL.REZ`, `Engine.REZ`,
+  `Update_v1x3.rez`. About 1.8 GB.
+
+Later archives override earlier ones. `build/retail-files.txt` in each
+`nolffan` project lists every installed file with size and SHA-256, for the
+European NOLF1 GOTY and the European and USA NOLF2 discs; useful for a data
+checker.
+
+`.rez` layout (from `rezextract.py`): 127-byte text header, then version,
+root-directory position and size as little-endian `uint32`. A directory is a list
+of entries tagged 1 (directory) or otherwise file; a file's extension is stored as a
+reversed four-byte tag.
+
+## Rendering
+
+**NOLF1.** The engine calls the renderer through one struct, `RenderStruct`: 15
+engine callbacks and 37 renderer functions. `src/modern/render/` implements it
+over `rdev.h`, an OpenGL 1.x-shaped device (texture combiners, matrix stacks,
+immediate mode, alpha test, linear fog). A backend that emulates that small
+state machine with shaders gives us a modern NOLF1 renderer with the core
+almost unchanged, except for its 32-bit layouts. Notes for that backend:
+
+- Rendering is called from more than one thread (loading screens); the core
+  uses a recursive lock.
+- View weapons rely on depth clamping, for which mobile support must be
+  checked.
+- Movies are drawn through DirectDraw stand-ins that we should remove.
+
+**NOLF2.** Start from the macOS port's `sys/shared/` and write a new backend for the
+Metal one's interface (world, model, draw-primitive, texture, device).
+
+**Textures** include DXT1/3/5. Desktop GPUs support these; many mobile GPUs do
+not, so plan for decoding on load.
+
+## Sound
+
+- NOLF1's engine calls Miles directly, from eight files in `engine/lithtech`;
+  its sound filters are 19 separate Miles plugins. NOLF2 has a proper seam,
+  `ILTSoundSys` (`runtime/sound/src/iltsound.h`), with a null driver.
+- Formats met: PCM, IMA ADPCM, MP3 in WAV.
+- nolfsrc's `docs/BUILDING.md` lists Miles behaviours the game depends on:
+  volume curve, pan law, loop points in ADPCM blocks, clipping, and playing a sound
+  from inside an archive.
+
+## Music
+
+This is where the games differ most.
+
+- **NOLF2** needs no synthesiser. The macOS port found that its `.sgt` files are
+  playlists of external MP3-in-WAV files with musical timing, with no DLS banks,
+  chord maps or bands. A control-file parser, a RIFF reader and overlapping
+  streams are enough; `macos_music.cpp` does it in about 1,200 lines.
+- **NOLF1** uses real DirectMusic with DLS instrument banks
+  (`Music/*/*.dls`), according to nolfsrc. That project ships Microsoft's DLLs, which is no
+  use on Linux or Android. We need a DLS synthesiser plus segment, style and
+  transition playback. **This is the largest piece with no reusable
+  implementation in the references.**
+
+## Movies
+
+Bink in both games. Both `nolffan` projects decode it with FFmpeg.
