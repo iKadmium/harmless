@@ -30,13 +30,27 @@
         "CMAKE_C_COMPILER": "cl",
         "CMAKE_CXX_COMPILER": "cl"
       }
+    },
+    {
+      "name": "android-arm64",
+      "displayName": "Android ARM64, NDK (dev container)",
+      "inherits": "base",
+      "toolchainFile": "$env{ANDROID_NDK_HOME}/build/cmake/android.toolchain.cmake",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
+      "cacheVariables": {
+        "ANDROID_ABI": "arm64-v8a",
+        "ANDROID_PLATFORM": "android-29",
+        "CMAKE_CROSSCOMPILING_EMULATOR": "qemu-aarch64-static"
+      }
     }
   ],
   "buildPresets": [
     { "name": "linux-clang-debug", "configurePreset": "linux-clang", "configuration": "Debug" },
     { "name": "linux-clang-release", "configurePreset": "linux-clang", "configuration": "RelWithDebInfo" },
     { "name": "windows-msvc-debug", "configurePreset": "windows-msvc", "configuration": "Debug" },
-    { "name": "windows-msvc-release", "configurePreset": "windows-msvc", "configuration": "RelWithDebInfo" }
+    { "name": "windows-msvc-release", "configurePreset": "windows-msvc", "configuration": "RelWithDebInfo" },
+    { "name": "android-arm64-debug", "configurePreset": "android-arm64", "configuration": "Debug" },
+    { "name": "android-arm64-release", "configurePreset": "android-arm64", "configuration": "RelWithDebInfo" }
   ],
   "testPresets": [
     {
@@ -48,6 +62,12 @@
     {
       "name": "windows-msvc-debug",
       "configurePreset": "windows-msvc",
+      "configuration": "Debug",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "android-arm64-debug",
+      "configurePreset": "android-arm64",
       "configuration": "Debug",
       "output": { "outputOnFailure": true }
     }

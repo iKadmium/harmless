@@ -110,7 +110,9 @@ loop without checking these.
 
 ## Android (expected)
 
-- Libraries must support 16 KB pages; never assume 4096.
+- Libraries must support 16 KB pages; never assume 4096. NDK r30 aligns for
+  this by default, and the `android_page_alignment` test checks it (verified
+  2027-01-01). Code that assumes a 4096-byte page is not caught by that test.
 - Game data will not be at a POSIX path the app can freely read. Decide early how the
   player imports it.
 - The app can lose its graphics surface or be suspended at any time; audio and
