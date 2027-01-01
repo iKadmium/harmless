@@ -85,8 +85,14 @@ device.
   path to test. No Direct3D or OpenGL.
 - Seen with `tools/probe` on Windows 11, AMD Radeon 860M, SDL 3.4.22: SDL_GPU
   works on Vulkan, through resizing and minimising. AMD's Windows driver froze
-  for about 4 s after each; `cmake/PatchSDL.cmake` works around it. Only copies
-  and scaling have been tried, not shaders or depth.
+  for about 4 s after each; `cmake/PatchSDL.cmake` works around it.
+- On a Lenovo Legion Tab (TB321FU: Snapdragon 8 Gen 3, Adreno 750, Android 17)
+  it reaches the 100 fps cap at 2560 x 1600, resumes without a stall, and uses
+  no CPU in the background. Starting with the screen locked works. After a few
+  seconds the tablet drops its screen to 60 Hz and vsync holds us to that; we do
+  not yet ask Android for a higher rate. Not tried: turning the device over,
+  16 KB pages, or a weaker device.
+- Only copies and scaling have been tried anywhere, not shaders or depth.
 
 **Still open**
 

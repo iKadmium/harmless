@@ -10,7 +10,7 @@
 // cap. --frames quits after N frames. --screenshot saves the last of them, or
 // the 60th if --frames is not given.
 //
-// Keys: Escape quits, F11 fullscreen, V vsync, C frame cap, M mouse capture.
+// Keys: Escape (Back on Android) quits, F11 fullscreen, V vsync, C frame cap, M mouse capture.
 
 #include <harmless/core/frame_pacer.h>
 #include <harmless/platform/application.h>
@@ -34,8 +34,8 @@ namespace {
 using namespace harmless;
 using namespace harmless::platform;
 
-// USB HID usages.
-enum : int { key_c = 6, key_m = 16, key_v = 25, key_escape = 41, key_f11 = 68 };
+// USB HID usages, except Android's Back button, which is SDL's own number.
+enum : int { key_c = 6, key_m = 16, key_v = 25, key_escape = 41, key_f11 = 68, key_back = 282 };
 
 struct Options {
     long frames = 0;
@@ -146,7 +146,7 @@ void handle(const Event& e, State& s, Application& app, Presenter& presenter, Fr
         if (!e.down) {
             break;
         }
-        if (e.code == key_escape) {
+        if (e.code == key_escape || e.code == key_back) {
             s.running = false;
         } else if (e.code == key_f11) {
             app.toggle_fullscreen();
@@ -266,10 +266,30 @@ int run(State& state)
         SDL_Log("probe: %s", app.error().c_str());
         return 1;
     }
+    // On Android there is nothing to draw on while the app is in the background
+    // or the screen is locked, which can be from the start. Then wait until it
+    // is back and try again.
     auto presenter = Presenter::create(**app);
-    if (!presenter) {
+    while (!presenter) {
         SDL_Log("probe: %s", presenter.error().c_str());
-        return 1;
+        bool suspended = false;
+        bool was_suspended = false;
+        Event event;
+        while (suspended ? (*app)->wait(event) : (*app)->poll(event)) {
+            if (event.type == EventType::quit) {
+                return 0;
+            }
+            if (event.type == EventType::suspend) {
+                suspended = was_suspended = true;
+            } else if (event.type == EventType::resume) {
+                suspended = false;
+            }
+        }
+        if (!was_suspended) {
+            return 1;
+        }
+        ++state.suspensions;
+        presenter = Presenter::create(**app);
     }
     auto canvas = Canvas::create(480, 320);
     if (!canvas) {

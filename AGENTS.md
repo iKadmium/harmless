@@ -57,9 +57,20 @@ and on Android ARM64.
 For Android, use the `android-arm64` presets in the dev container (x86-64
 hosts only: Google ships no ARM64 Linux NDK). Tests are linked statically and
 run under QEMU, so they need no device. That covers our code on Android's C
-library, not Android's system libraries, graphics or app lifecycle. There is
-no APK yet. Add each shipped library to the `android_page_alignment` test in
+library, not Android's system libraries, graphics or app lifecycle. Add each shipped library to the `android_page_alignment` test in
 `tests/CMakeLists.txt`.
+
+To try `probe` on a device, run `.devcontainer/fetch-android-sdk.sh` once (read
+the licence it links to first), then `tools/build-apk.sh`. Install from the
+host, which has the USB connection:
+
+```sh
+adb install -r build/android-arm64/probe-Debug.apk
+adb logcat -s SDL/APP
+```
+
+Do this after changing `src/platform`: suspending and resuming, above all, only
+behaves like a real device on a real device.
 
 Layout: `src/<component>/` with public headers in
 `include/harmless/<component>/`. `core` has shared types, `formats` has file

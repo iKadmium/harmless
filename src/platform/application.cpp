@@ -22,12 +22,14 @@ static_assert(gamepad_axis_count == SDL_GAMEPAD_AXIS_COUNT);
 struct Application::Impl {
     SDL_Window* window = nullptr;
     std::map<SDL_JoystickID, SDL_Gamepad*> gamepads;
+    Uint32 lifecycle_event = 0; // our own event type; user.code is an EventType
 
     Impl() = default;
     Impl(const Impl&) = delete;
     Impl& operator=(const Impl&) = delete;
     ~Impl()
     {
+        SDL_RemoveEventWatch(watch, this);
         for (const auto& [id, pad] : gamepads) {
             SDL_CloseGamepad(pad);
         }
@@ -38,22 +40,39 @@ struct Application::Impl {
     }
 
     std::optional<Event> translate(const SDL_Event& e);
+
+    // SDL announces going to and from the background only to event watches, not
+    // in the queue, so queue events of our own. They keep their place in order.
+    static bool SDLCALL watch(void* self, SDL_Event* e)
+    {
+        EventType type;
+        if (e->type == SDL_EVENT_WILL_ENTER_BACKGROUND) {
+            type = EventType::suspend;
+        } else if (e->type == SDL_EVENT_DID_ENTER_FOREGROUND) {
+            type = EventType::resume;
+        } else {
+            return true;
+        }
+        SDL_Event queued{};
+        queued.type = static_cast<Impl*>(self)->lifecycle_event;
+        queued.user.code = static_cast<Sint32>(type);
+        SDL_PushEvent(&queued);
+        return true;
+    }
 };
 
 // Empty for events we do not report.
 std::optional<Event> Application::Impl::translate(const SDL_Event& e)
 {
     Event out;
+    if (e.type == lifecycle_event) {
+        out.type = static_cast<EventType>(e.user.code);
+        return out;
+    }
     switch (e.type) {
     case SDL_EVENT_QUIT:
     case SDL_EVENT_TERMINATING:
         out.type = EventType::quit;
-        return out;
-    case SDL_EVENT_WILL_ENTER_BACKGROUND:
-        out.type = EventType::suspend;
-        return out;
-    case SDL_EVENT_DID_ENTER_FOREGROUND:
-        out.type = EventType::resume;
         return out;
     case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
         out.type = EventType::resize;
@@ -145,12 +164,19 @@ Application::create(const ApplicationConfig& config)
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         return std::unexpected(std::string("SDL: ") + SDL_GetError());
     }
+    impl->lifecycle_event = SDL_RegisterEvents(1);
+    if (impl->lifecycle_event == 0 || !SDL_AddEventWatch(Impl::watch, impl.get())) {
+        return std::unexpected(std::string("events: ") + SDL_GetError());
+    }
     // Worth running without, so not fatal.
     if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD)) {
         SDL_Log("No gamepad support: %s", SDL_GetError());
     }
-    impl->window = SDL_CreateWindow(config.title.c_str(), config.width, config.height,
-                                    SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+    SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
+#ifdef SDL_PLATFORM_ANDROID
+    flags |= SDL_WINDOW_FULLSCREEN; // or the system bars cover the edges
+#endif
+    impl->window = SDL_CreateWindow(config.title.c_str(), config.width, config.height, flags);
     if (!impl->window) {
         return std::unexpected(std::string("window: ") + SDL_GetError());
     }

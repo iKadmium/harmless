@@ -3,7 +3,8 @@
 
 # Development image for HARMless: Clang, CMake, Ninja and the libraries SDL3
 # needs on Linux. SDL3 itself is pinned and built by the project, not here.
-# The Windows SDK and CRT are not in the image; see fetch-windows-sdk.sh.
+# The Windows and Android SDKs are not in the image; see fetch-windows-sdk.sh
+# and fetch-android-sdk.sh.
 #
 # Stages: "base" builds for Linux; "dev", the default, adds the Android NDK.
 
@@ -64,9 +65,27 @@ FROM base AS dev
 ARG NDK_VERSION=r30
 ARG NDK_SHA256=753611f410d002cfcd3f3dc2ef49aad532089d3180b436c060a90bf0fcb64df2
 
-# QEMU runs the ARM64 Android tests, which are linked statically.
+# QEMU runs the ARM64 Android tests, which are linked statically. The JDK and
+# zip are for tools/build-apk.sh.
 # Google publishes the Linux NDK for x86-64 hosts only, so on an ARM64 host
 # this stage has no NDK and the Android preset does not work.
-RUN set -eux;     export DEBIAN_FRONTEND=noninteractive;     apt-get update;     apt-get install -y --no-install-recommends qemu-user-static unzip;     rm -rf /var/lib/apt/lists/*;     if [ "$(uname -m)" = x86_64 ]; then         curl -fsSL -o /tmp/ndk.zip             "https://dl.google.com/android/repository/android-ndk-${NDK_VERSION}-linux.zip";         echo "${NDK_SHA256}  /tmp/ndk.zip" | sha256sum -c -;         unzip -q /tmp/ndk.zip -d /opt;         mv "/opt/android-ndk-${NDK_VERSION}" /opt/android-ndk;         rm /tmp/ndk.zip;     fi
+RUN set -eux; \
+    export DEBIAN_FRONTEND=noninteractive; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+        openjdk-21-jdk-headless qemu-user-static unzip zip; \
+    rm -rf /var/lib/apt/lists/*; \
+    if [ "$(uname -m)" = x86_64 ]; then \
+        curl -fsSL -o /tmp/ndk.zip \
+            "https://dl.google.com/android/repository/android-ndk-${NDK_VERSION}-linux.zip"; \
+        echo "${NDK_SHA256}  /tmp/ndk.zip" | sha256sum -c -; \
+        unzip -q /tmp/ndk.zip -d /opt; \
+        mv "/opt/android-ndk-${NDK_VERSION}" /opt/android-ndk; \
+        rm /tmp/ndk.zip; \
+    fi
 
-ENV ANDROID_NDK_HOME=/opt/android-ndk
+# Mount point for the Android SDK volume, as for /opt/xwin above.
+RUN install -d -o vscode -g vscode /opt/android-sdk
+
+ENV ANDROID_NDK_HOME=/opt/android-ndk \
+    ANDROID_SDK_ROOT=/opt/android-sdk

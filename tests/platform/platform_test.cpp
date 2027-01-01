@@ -82,6 +82,8 @@ TEST(application_reports_mouse_and_lifecycle)
 
     for (const auto type : {SDL_EVENT_WILL_ENTER_BACKGROUND, SDL_EVENT_DID_ENTER_FOREGROUND,
                             SDL_EVENT_QUIT}) {
+        // Real ones reach only event watches. Pushing one calls those too, but
+        // also queues it, which must not make it count twice.
         e = {};
         e.type = type;
         SDL_PushEvent(&e);

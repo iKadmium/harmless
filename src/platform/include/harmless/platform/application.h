@@ -16,6 +16,7 @@ namespace harmless::platform {
 
 struct ApplicationConfig {
     std::string title = "HARMless";
+    // Size of the window. Android always uses the whole screen.
     int width = 1280;
     int height = 720;
     bool headless = false; // no real window or display, for tests

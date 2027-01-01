@@ -122,5 +122,10 @@ the better cure once we have a simulation.
 - Game data will not be at a POSIX path the app can freely read. Decide early how the
   player imports it.
 - The app can lose its graphics surface or be suspended at any time; audio and
-  the simulation must pause cleanly.
+  the simulation must pause cleanly. **Seen**, on Android 17: this can happen
+  before the window or GPU device exists, for example if the screen is locked,
+  so creating them can fail and must be retried after resuming. SDL announces
+  suspending only to event watches, never in its queue; `Application` queues it.
+- **Seen**: the screen's refresh rate changes while running. One tablet drops
+  from 165 Hz to 60 Hz by itself. Never assume the rate found at start-up.
 - The project README targets handhelds, so gamepad and small-screen UI matter more than touch.

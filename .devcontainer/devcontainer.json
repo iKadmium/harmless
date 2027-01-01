@@ -6,7 +6,9 @@
   "remoteUser": "vscode",
   "mounts": [
     // Windows SDK and CRT from fetch-windows-sdk.sh; kept across rebuilds.
-    "source=harmless-xwin,target=/opt/xwin,type=volume"
+    "source=harmless-xwin,target=/opt/xwin,type=volume",
+    // Android SDK packages from fetch-android-sdk.sh; likewise.
+    "source=harmless-android-sdk,target=/opt/android-sdk,type=volume"
   ],
   "customizations": {
     "vscode": {
