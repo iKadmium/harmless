@@ -57,7 +57,20 @@ checker.
 `.rez` layout (from `rezextract.py`): 127-byte text header, then version,
 root-directory position and size as little-endian `uint32`. A directory is a list
 of entries tagged 1 (directory) or otherwise file; a file's extension is stored as a
-reversed four-byte tag.
+reversed four-byte tag. The full entry layout is in
+`src/formats/include/harmless/formats/rez.h`.
+
+Verified 2027-01-01 with `rezls` against NOLF1 GOTY's `NOLFCRES003.REZ` and
+`NOLFGOTY.REZ` and NOLF2's `GAME.REZ` (from the disc images): the file lists
+match `rezextract.py` exactly. In those archives every file description is
+empty and no file has keys. NOLF2's `GAME.REZ` has 24 empty directories
+(size 0) whose offsets coincide with other blocks, so a reader must not treat a
+repeated offset as a cycle when the directory is empty.
+
+On the discs, NOLF1's archives are plain files (`Data/` on both CDs). Of
+NOLF2's, only `GAME.REZ` is; the rest are inside InstallShield cabinets
+(`DATA2.CAB`, `data3.cab`), and `Update_v1x3.rez` comes from the 1.3 patch, not
+the discs.
 
 ## Rendering
 

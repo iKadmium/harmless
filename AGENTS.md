@@ -23,8 +23,27 @@ macOS is not a target, though our best NOLF2 starting point is a macOS port.
 
 ## Status
 
-Research only. There is no source code, build system or test suite yet. When
-one lands, add its build, run and test commands here.
+Early scaffolding: a CMake build, SDL3 (pinned in
+`cmake/HarmlessDependencies.cmake`), a `.rez` reader with synthetic tests, and
+the `rezls` tool. No engine or game code yet.
+
+Build and test in the dev container:
+
+```sh
+cmake --preset linux-clang
+cmake --build --preset linux-clang-debug
+ctest --preset linux-clang-debug
+build/linux-clang/tools/rezls/Debug/rezls <archive.rez>
+```
+
+On Windows, run the same commands from a Visual Studio developer shell with the
+`windows-msvc` presets. CI builds with warnings as errors
+(`-DHARMLESS_WARNINGS_AS_ERRORS=ON`) on Linux and Windows, AMD64 and ARM64.
+
+Layout: `src/<component>/` with public headers in
+`include/harmless/<component>/`. `core` has shared types, `formats` has file
+format readers (no SDL or OS calls), and `platform` is the only component that
+calls SDL. Tests are in `tests/`, developer tools in `tools/`.
 
 ## Development environment
 
