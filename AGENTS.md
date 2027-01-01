@@ -24,9 +24,9 @@ macOS is not a target, though our best NOLF2 starting point is a macOS port.
 ## Status
 
 Early scaffolding: a CMake build, SDL3 (pinned in
-`cmake/HarmlessDependencies.cmake`), readers for `.rez` archives and ISO 9660
-disc images with synthetic tests, and the `rezls` and `isols` tools. No engine
-or game code yet.
+`cmake/HarmlessDependencies.cmake`), readers for `.rez` archives, ISO 9660
+disc images and `.dtx` textures with synthetic tests, and the `rezls`, `isols`
+and `dtxtool` tools. No engine or game code yet.
 
 Build and test in the dev container:
 
@@ -37,7 +37,11 @@ ctest --preset linux-clang-debug
 build/linux-clang/tools/rezls/Debug/rezls <archive.rez>
 build/linux-clang/tools/rezls/Debug/rezls --iso <disc.iso> <path/in/disc.rez>
 build/linux-clang/tools/isols/Debug/isols <disc.iso>
+build/linux-clang/tools/dtxtool/Debug/dtxtool scan gamedata/nolf2/install/*.REZ
 ```
+
+`dtxtool bmp` decodes a texture to an image for checking by eye. Keep its
+output out of the repository: it is game data.
 
 On Windows, run the same commands from a Visual Studio developer shell with the
 `windows-msvc` presets. CI builds with warnings as errors

@@ -5,6 +5,7 @@
 add_executable(harmless_tests
     test_main.cpp
     core/memory_reader_test.cpp
+    formats/dtx_test.cpp
     formats/iso9660_test.cpp
     formats/rez_test.cpp)
 target_include_directories(harmless_tests PRIVATE .)

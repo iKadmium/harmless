@@ -113,6 +113,26 @@ Metal one's interface (world, model, draw-primitive, texture, device).
 **Textures** include DXT1/3/5. Desktop GPUs support these; many mobile GPUs do
 not, so plan for decoding on load.
 
+`.dtx` as read by `src/formats/dtx.cpp`, verified 2027-01-01 with
+`dtxtool scan` over every texture in both prepared games: all 4,166 NOLF1 and
+4,037 NOLF2 textures open, and every byte of each file is accounted for by
+its header, mipmaps and sections.
+
+| | NOLF1 | NOLF2 |
+|---|---|---|
+| 32-bit (stored format 0 or 3) | 1,508 | 710 |
+| DXT1 / DXT3 / DXT5 | 2,440 / 57 / 160 | 2,192 / 75 / 1,060 |
+| 32-bit palettised (format 7) | 1 (`PALLETE32` section) | 0 |
+| Cube maps (`CUBEMAPDATA` section) | 0 | 26 |
+
+All are version -5. Sections have a 32-byte header: type[15], name[10],
+3 bytes of padding (not zeroed), uint32 length. A cube map's `CUBEMAPDATA`
+holds exactly five more full mipmap chains after the first face. Decoding was
+checked by eye on one palettised, one DXT1 and one DXT5 texture, and the
+DXT5 alpha channel numerically. One DXT1 interface texture has upside-down
+text; whether that is how the art is stored or the engine flips it is not
+yet checked.
+
 ## Sound
 
 - NOLF1's engine calls Miles directly, from eight files in `engine/lithtech`;
