@@ -77,10 +77,15 @@ archives inside them identically to extracted copies.
 with 7-Zip and unshield (1.5.1, MIT; it reads NOLF2's InstallShield 6
 cabinets). Verified 2027-01-01 against the nolffan `retail-files.txt` lists
 (size and SHA-256): from the NOLF1 GOTY images all 15 prepared files match;
-from the NOLF2 images the five archives and four movies match, and
-`autoexec.cfg` and `Profiles/Default.prf` differ. The list describes the game
-after the 1.3 update, which replaces those two (inferred from the list, not
-checked against the update).
+from the NOLF2 USA images with the English 1.3 update applied, all 12 match.
+The update (`nolf2-update_1x3.exe`, identical to the published one) is a
+self-extracting InstallShield setup whose `PatchEN` group holds
+`Update_v1x3.rez` and replacement `autoexec.cfg` and `Profiles/Default.prf`.
+
+NOLF2's discs are CD mode 2 form 1 (seen in an Alcohol 120% `.mdf` dump of
+the USA discs), so the user data in each 2352-byte raw sector starts at byte
+24, not 16. A converter that assumes mode 1 produces an image shifted by 8
+bytes per sector that no ISO reader can open.
 
 On the discs, NOLF1's archives are plain files (`Data/` on both CDs). Of
 NOLF2's, only `GAME.REZ` is; the rest are inside InstallShield cabinets

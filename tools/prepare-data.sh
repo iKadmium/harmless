@@ -101,9 +101,22 @@ prepare_nolf2() {
     mv "$program"/Profiles/* "$out/Profiles/"
     mv "$program/autoexec.cfg" "$out/"
 
-    if [ ! -f "$out/Update_v1x3.rez" ]; then
-        echo "note: Update_v1x3.rez, from the 1.3 update, is not on the discs."
-        echo "      Copy it from an updated installation into $out."
+    # The English 1.3 update: a self-extracting archive of an InstallShield
+    # setup whose PatchEN group holds the new archive and configuration.
+    update=$(find "$src" -maxdepth 1 -type f -iname 'nolf2-update_1x3.exe' | head -n 1)
+    if [ -n "$update" ]; then
+        echo "update: $update"
+        7z x -y -o"$tmp/update" "$update" >/dev/null || die "could not read $update"
+        ucab=$(find "$tmp/update" -ipath '*disk1/data1.cab' | head -n 1)
+        [ -n "$ucab" ] || die "$update holds no installer cabinet"
+        unshield -g PatchEN -d "$tmp/patch" x "$ucab" >/dev/null ||
+            die "unshield could not unpack the update"
+        patch=$(find "$tmp/patch" -mindepth 1 -maxdepth 1 -type d | head -n 1)
+        mv "$patch/Update_v1x3.rez" "$patch/autoexec.cfg" "$out/"
+        mv "$patch/Profiles/Default.prf" "$out/Profiles/"
+    else
+        echo "note: no nolf2-update_1x3.exe in $src, so the 1.3 update is not applied."
+        echo "      Put the English 1.3 update there and run this again."
     fi
 }
 

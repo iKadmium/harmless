@@ -74,8 +74,11 @@ environment you used.
   `tools/prepare-data.sh nolf1 gamedata/nolf1` (and `nolf2`), which writes
   `gamedata/<game>/install/`. Check it against a reference's list with
   `tools/prepare-data.sh check gamedata/nolf2/install
-  references/nolf2src/build/retail-files.txt`. NOLF2 also needs
-  `Update_v1x3.rez` from the 1.3 update, which is not on the discs.
+  references/nolf2src/build/retail-files.txt`. For NOLF2, put the English
+  1.3 update (`nolf2-update_1x3.exe`) beside the images and the script
+  applies it. Images must hold 2048-byte sectors; converters that assume
+  mode 1 corrupt these mode 2 discs, so if `isols` cannot read an image,
+  reconvert it from the raw dump.
 
 ## Read first
 
