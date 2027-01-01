@@ -5,7 +5,6 @@
 // input, frame timing and suspending.
 //
 //   probe [--frames N] [--screenshot out.bmp] [--max-fps N] [--no-vsync]
-//         [--gpu vulkan|direct3d12]
 //
 // --max-fps defaults to 100, above which retail code misbehaves; 0 removes the
 // cap. --frames quits after N frames. --screenshot saves the last of them, or
@@ -43,7 +42,6 @@ struct Options {
     std::string screenshot;
     double max_fps = 100;
     bool vsync = true;
-    std::string gpu;
 };
 
 bool parse(int argc, char** argv, Options& o)
@@ -71,8 +69,6 @@ bool parse(int argc, char** argv, Options& o)
             }
         } else if (arg == "--screenshot") {
             o.screenshot = value;
-        } else if (arg == "--gpu") {
-            o.gpu = value;
         } else {
             return false;
         }
@@ -270,7 +266,7 @@ int run(State& state)
         SDL_Log("probe: %s", app.error().c_str());
         return 1;
     }
-    auto presenter = Presenter::create(**app, state.options.gpu);
+    auto presenter = Presenter::create(**app);
     if (!presenter) {
         SDL_Log("probe: %s", presenter.error().c_str());
         return 1;
@@ -343,8 +339,7 @@ int main(int argc, char** argv)
 {
     State state;
     if (!parse(argc, argv, state.options)) {
-        SDL_Log("usage: probe [--frames N] [--screenshot out.bmp] [--max-fps N] [--no-vsync] "
-                "[--gpu vulkan|direct3d12]");
+        SDL_Log("usage: probe [--frames N] [--screenshot out.bmp] [--max-fps N] [--no-vsync]");
         return 2;
     }
     return run(state);

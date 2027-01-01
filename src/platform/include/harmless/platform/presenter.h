@@ -12,16 +12,16 @@
 
 namespace harmless::platform {
 
-// Shows a Canvas in the window through SDL_GPU, scaled to fit.
+// Shows a Canvas in the window through SDL_GPU, scaled to fit. Vulkan only, on
+// every system, so that there is one set of shaders and one path to test.
 //
 // This exists to try SDL_GPU on real devices before choosing the graphics API
 // (docs/architecture.md, decision 3). It is not the start of the renderer.
 class Presenter {
 public:
-    // driver: "vulkan" or "direct3d12"; empty lets SDL choose.
     // The application must outlive the presenter.
     static std::expected<std::unique_ptr<Presenter>, std::string>
-    create(Application& app, const std::string& driver = {});
+    create(Application& app);
 
     ~Presenter();
     Presenter(const Presenter&) = delete;

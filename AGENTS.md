@@ -151,6 +151,7 @@ most often:
 
 Conventions:
 
+- Graphics are Vulkan only, on every system. Do not add another backend.
 - Keep platform code behind the platform layer. Gameplay code gets no
   `#ifdef _WIN32` and does not call SDL.
 - Keep changes to legacy files small and do not reformat them, so they can

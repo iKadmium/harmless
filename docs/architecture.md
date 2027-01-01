@@ -79,20 +79,20 @@ The owner's test devices are Snapdragon 8 Gen 2, 3 and 4 and 7 Gen 4. None is
 a low-end handheld, so decision 3's test on the weakest one still needs a
 device.
 
-**Evidence so far for decision 3** (`tools/probe`, 2027-01-01, Windows 11, AMD
-Radeon 860M, driver 32.0.22076.3001, SDL 3.4.22). SDL_GPU draws the same frame
-through Vulkan and Direct3D 12, and both survive resizing and minimising. On
-Vulkan, every swapchain rebuild (each resize, minimise or restore) stalls for
-2.0 s. Direct3D 12, SDL's default on Windows, does not. Vsync and Vulkan overlay
-layers are ruled out; whether SDL or the driver is at fault is not known. Android
-uses Vulkan, so check rotation and resume there. Only copies and scaling have
-been tried, not shaders or depth.
+**Decided 2027-01-01: Vulkan only**
+
+- Every system uses Vulkan, so there is one set of shaders (SPIR-V) and one
+  path to test. No Direct3D or OpenGL.
+- Seen with `tools/probe` on Windows 11, AMD Radeon 860M, SDL 3.4.22: SDL_GPU
+  works on Vulkan, through resizing and minimising. AMD's Windows driver froze
+  for about 4 s after each; `cmake/PatchSDL.cmake` works around it. Only copies
+  and scaling have been tried, not shaders or depth.
 
 **Still open**
 
 | # | Decision | Options | Recommendation |
 |---|---|---|---|
 | 2a | Where the engine source comes from. "Write our own" covers the platform layer, renderers, audio and tools, but not the engines: NOLF1's exists only as nolfsrc's reconstruction | import the engines, write the rest ourselves; or rewrite the engines | import |
-| 3 | GPU API | SDL_GPU; OpenGL ES 3 / OpenGL 3.3; Vulkan | SDL_GPU, after a test on the weakest Android handheld we intend to support |
+| 3 | How we call Vulkan | SDL_GPU; Vulkan directly | SDL_GPU, after a test on the weakest Android handheld we intend to support |
 | 4 | Retail compatibility of saves and multiplayer | required, best effort, none | best effort, not blocking |
 | 5 | Supported editions | NOLF1 GOTY 1.003 and NOLF2 1.3 only, or more | those two first; the references cover exactly these |

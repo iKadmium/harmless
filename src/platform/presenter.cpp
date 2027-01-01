@@ -181,7 +181,7 @@ Presenter::Presenter(std::unique_ptr<Impl> impl) : impl_(std::move(impl)) {}
 Presenter::~Presenter() = default;
 
 std::expected<std::unique_ptr<Presenter>, std::string>
-Presenter::create(Application& app, const std::string& driver)
+Presenter::create(Application& app)
 {
     auto impl = std::make_unique<Impl>();
     impl->window = app.window();
@@ -190,10 +190,9 @@ Presenter::create(Application& app, const std::string& driver)
 #else
     const bool debug = true; // uses validation layers if they are installed
 #endif
-    impl->device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV | SDL_GPU_SHADERFORMAT_DXIL,
-                                       debug, driver.empty() ? nullptr : driver.c_str());
+    impl->device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV, debug, "vulkan");
     if (!impl->device) {
-        return std::unexpected(sdl_error("GPU device"));
+        return std::unexpected(sdl_error("Vulkan device"));
     }
     impl->claimed = SDL_ClaimWindowForGPUDevice(impl->device, impl->window);
     if (!impl->claimed) {
