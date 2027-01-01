@@ -66,12 +66,24 @@ These belong to the project owner. Record the outcome here.
 - **2. Our own code** is GPL-3.0-or-later, with a section 7 exception that allows
   combining it with LithTech and NOLF code. See `LICENSING.md`.
 
+**Decided 2027-01-01**
+
+- **3a. Oldest Android version** is Android 10 (API 29), set by
+  `ANDROID_PLATFORM` in `CMakePresets.json`. Nothing depends on it yet, and
+  SDL3 itself needs only Android 5.0, so it can be lowered if a player's
+  handheld needs it. This is the minimum only: the APK, when there is one,
+  should target a current version, because recent Android refuses to install
+  apps with a very old target.
+
+The owner's test devices are Snapdragon 8 Gen 2, 3 and 4 and 7 Gen 4. None is
+a low-end handheld, so decision 3's test on the weakest one still needs a
+device.
+
 **Still open**
 
 | # | Decision | Options | Recommendation |
 |---|---|---|---|
 | 2a | Where the engine source comes from. "Write our own" covers the platform layer, renderers, audio and tools, but not the engines: NOLF1's exists only as nolfsrc's reconstruction | import the engines, write the rest ourselves; or rewrite the engines | import |
 | 3 | GPU API | SDL_GPU; OpenGL ES 3 / OpenGL 3.3; Vulkan | SDL_GPU, after a test on the weakest Android handheld we intend to support |
-| 3a | Oldest Android version | `ANDROID_PLATFORM` in `CMakePresets.json`; SDL3 needs 5.0 (API 21) | Android 10 (API 29) for now, provisional. Nothing we have needs it; lower it if an intended handheld runs older Android |
 | 4 | Retail compatibility of saves and multiplayer | required, best effort, none | best effort, not blocking |
 | 5 | Supported editions | NOLF1 GOTY 1.003 and NOLF2 1.3 only, or more | those two first; the references cover exactly these |
