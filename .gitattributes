@@ -1,0 +1,5 @@
+* text=auto
+
+# Run inside the Linux dev container; CRLF breaks them.
+*.sh text eol=lf
+Dockerfile text eol=lf

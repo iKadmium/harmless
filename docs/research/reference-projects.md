@@ -20,6 +20,7 @@ Nothing was built or played: that needs the retail discs.
 | NOLF1 renderer | **nolfsrc `src/modern/render/`**, not its `src/engine/d3d/` |
 | Known retail bugs, high-fps and widescreen fixes | `docs/RETAIL_BUGS.md` and `docs/MODERN.md` in both `nolffan` projects |
 | Reading `.rez` archives | `rezextract.py` in **tools** |
+| Installing retail data from disc images | `build/discs.py`, `build/retail.sh` in both `nolffan` projects, then `retailextract.py resources` in **tools**. We have our own `tools/prepare-data.sh`; see "Overlap with our tools" |
 
 ## nolffan/nolfsrc (NOLF1)
 
@@ -110,7 +111,24 @@ much worse:
 Python and shell tools for proving that source recompiles to retail bytes. Most
 of it is irrelevant to a port. Worth knowing: `rezextract.py` / `rezpack.py`
 (archives), `rsrc2rc.py` (PE resources) and `exedump.py` / `fndiff.py` (settling
-what retail did). `LICENSES/` covers what it bundles.
+what retail did). `LICENSES/` covers what it bundles: only guides 24 to 26,
+adapted from blood2_recon under MIT. The tools themselves declare no licence.
+
+### Overlap with our tools
+
+Checked 2027-01-01 at the commits above. Before writing a tool, check here
+and in both `nolffan` projects' `build/` for one that already exists.
+
+| Ours | Theirs | Difference |
+|---|---|---|
+| `tools/prepare-data.sh` | `build/retail.sh` and `build/discs.py` (nolfsrc, nolf2src) install from disc images; `retailextract.py resources` (tools) then takes the game data | Theirs reads each file from byte ranges recorded in `build/retail-files.txt`, unpacks InstallShield 6 and Microsoft cabinets itself, covers the EU and USA discs and the 1.3 update, and recognises discs by their redump volume label and size. Ours finds files by name with 7-Zip and unshield, so it also takes images that differ from redump's. Both give the same files: ours passes the size and SHA-256 check against their lists for NOLF1 GOTY and NOLF2 (USA, with the 1.3 update) |
+| `prepare-data.sh check` | the same check inside `discs.py` | Ours reads their `retail-files.txt` at run time and does not copy it |
+| `src/formats/rez.cpp`, `rezls` | `rezextract.py` | Same file lists on three retail archives. Ours is C++ for the engine |
+| `src/formats/iso9660.cpp`, `isols` | none found in tools; `discs.py` reads images by byte offset | |
+| `src/formats/dtx.cpp`, `dtxtool` | none found in tools; both games' engine loaders, and nolfsrc's `src/modern/render/mr_texture.cpp` (DXT decoding) | |
+
+Adopting their pipeline would need the maintainers' reply (AGENTS.md, rule 2)
+and a licence for their own code, which none is declared for.
 
 ## Whose code is it?
 

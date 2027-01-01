@@ -23,8 +23,66 @@ macOS is not a target, though our best NOLF2 starting point is a macOS port.
 
 ## Status
 
-Research only. There is no source code, build system or test suite yet. When
-one lands, add its build, run and test commands here.
+Early scaffolding: a CMake build, SDL3 (pinned in
+`cmake/HarmlessDependencies.cmake`), readers for `.rez` archives, ISO 9660
+disc images and `.dtx` textures with synthetic tests, and the `rezls`, `isols`
+and `dtxtool` tools. No engine or game code yet.
+
+Build and test in the dev container:
+
+```sh
+cmake --preset linux-clang
+cmake --build --preset linux-clang-debug
+ctest --preset linux-clang-debug
+build/linux-clang/tools/rezls/Debug/rezls <archive.rez>
+build/linux-clang/tools/rezls/Debug/rezls --iso <disc.iso> <path/in/disc.rez>
+build/linux-clang/tools/isols/Debug/isols <disc.iso>
+build/linux-clang/tools/dtxtool/Debug/dtxtool scan gamedata/nolf2/install/*.REZ
+```
+
+`dtxtool bmp` decodes a texture to an image for checking by eye. Keep its
+output out of the repository: it is game data.
+
+On Windows, run the same commands from a Visual Studio developer shell with the
+`windows-msvc` presets. CI builds with warnings as errors
+(`-DHARMLESS_WARNINGS_AS_ERRORS=ON`) on Linux and Windows, AMD64 and ARM64.
+
+Layout: `src/<component>/` with public headers in
+`include/harmless/<component>/`. `core` has shared types, `formats` has file
+format readers (no SDL or OS calls), and `platform` is the only component that
+calls SDL. Tests are in `tests/`, developer tools in `tools/`.
+
+## Development environment
+
+Work in the project's dev container (`.devcontainer/`) where possible, so
+everyone builds with the same Clang, CMake and SDL3. Fall back to the host only
+for what a Linux container cannot do, such as native Windows builds, debugging
+on Windows, or running on an Android device, and say in your change which
+environment you used.
+
+- **Open it** with VS Code's Dev Containers extension ("Reopen in Container"),
+  or `devcontainer up --workspace-folder .`. The image has Clang, CMake, Ninja
+  and SDL3's Linux build dependencies; SDL3 itself will be pinned by the build.
+- **Windows builds** use Visual Studio and the Windows SDK on a Windows host.
+  In the container they cross-compile with `clang-cl` and `lld-link` against
+  the MSVC CRT and Windows SDK from [xwin](https://github.com/Jake-Shadle/xwin).
+  Microsoft's licence covers those files, so each developer downloads them
+  once, after reading the terms linked in the script:
+  `.devcontainer/fetch-windows-sdk.sh --accept-license`. They go in the
+  `harmless-xwin` Docker volume at `/opt/xwin`, never in the image or the
+  repository.
+- **Game data** goes in `gamedata/nolf1/` and `gamedata/nolf2/` at the repository
+  root: the retail disc images (`.iso`). `gamedata/` is git-ignored and
+  appears in the container with the rest of the workspace. Never copy game
+  data into an image. Prepare an install-like folder from the images with
+  `tools/prepare-data.sh nolf1 gamedata/nolf1` (and `nolf2`), which writes
+  `gamedata/<game>/install/`. Check it against a reference's list with
+  `tools/prepare-data.sh check gamedata/nolf2/install
+  references/nolf2src/build/retail-files.txt`. For NOLF2, put the English
+  1.3 update (`nolf2-update_1x3.exe`) beside the images and the script
+  applies it. Images must hold 2048-byte sectors; converters that assume
+  mode 1 corrupt these mode 2 discs, so if `isols` cannot read an image,
+  reconvert it from the raw dump.
 
 ## Read first
 

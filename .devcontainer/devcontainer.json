@@ -1,0 +1,22 @@
+{
+  "name": "HARMless",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "remoteUser": "vscode",
+  "mounts": [
+    // Windows SDK and CRT from fetch-windows-sdk.sh; kept across rebuilds.
+    "source=harmless-xwin,target=/opt/xwin,type=volume"
+  ],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.cmake-tools",
+        "llvm-vs-code-extensions.vscode-clangd"
+      ],
+      "settings": {
+        "cmake.generator": "Ninja"
+      }
+    }
+  }
+}
