@@ -26,6 +26,30 @@ macOS is not a target, though our best NOLF2 starting point is a macOS port.
 Research only. There is no source code, build system or test suite yet. When
 one lands, add its build, run and test commands here.
 
+## Development environment
+
+Work in the project's dev container (`.devcontainer/`) where possible, so
+everyone builds with the same Clang, CMake and SDL3. Fall back to the host only
+for what a Linux container cannot do, such as native Windows builds, debugging
+on Windows, or running on an Android device, and say in your change which
+environment you used.
+
+- **Open it** with VS Code's Dev Containers extension ("Reopen in Container"),
+  or `devcontainer up --workspace-folder .`. The image has Clang, CMake, Ninja
+  and SDL3's Linux build dependencies; SDL3 itself will be pinned by the build.
+- **Windows builds** use Visual Studio and the Windows SDK on a Windows host.
+  In the container they cross-compile with `clang-cl` and `lld-link` against
+  the MSVC CRT and Windows SDK from [xwin](https://github.com/Jake-Shadle/xwin).
+  Microsoft's licence covers those files, so each developer downloads them
+  once, after reading the terms linked in the script:
+  `.devcontainer/fetch-windows-sdk.sh --accept-license`. They go in the
+  `harmless-xwin` Docker volume at `/opt/xwin`, never in the image or the
+  repository.
+- **Game data** goes in `gamedata/nolf1/` and `gamedata/nolf2/` at the repository
+  root: the retail disc images (`.iso`), or files extracted from them.
+  `gamedata/` is git-ignored and appears in the container with the rest of the
+  workspace. Never copy game data into an image.
+
 ## Read first
 
 | Document | Read it when |

@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Additional permission under GPLv3 section 7: see LICENSING.md
+
+# Development image for HARMless: Clang, CMake, Ninja and the libraries SDL3
+# needs on Linux. SDL3 itself is pinned and built by the project, not here.
+# The Windows SDK and CRT are not in the image; see fetch-windows-sdk.sh.
+
+FROM mcr.microsoft.com/devcontainers/base:ubuntu-24.04
+
+ARG LLVM_VERSION=18
+ARG XWIN_VERSION=0.10.0
+ARG XWIN_SHA256_X86_64=d870eb4b2f390878af6da1ccd3cf321d22fcb72720984853b4be732ae597fc88
+ARG XWIN_SHA256_AARCH64=6d56d28537a86f37aa3d041318898f25ee3100c6b6ec332ad873c28faf37be23
+
+RUN set -eux; \
+    export DEBIAN_FRONTEND=noninteractive; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+        clang-${LLVM_VERSION} lld-${LLVM_VERSION} llvm-${LLVM_VERSION} \
+        clangd-${LLVM_VERSION} clang-format-${LLVM_VERSION} \
+        clang-tidy-${LLVM_VERSION} \
+        cmake ninja-build pkg-config git-lfs gdb ccache \
+        # SDL3 build dependencies (SDL docs/README-linux.md)
+        libasound2-dev libpulse-dev libpipewire-0.3-dev libjack-dev \
+        libsndio-dev libaudio-dev \
+        libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev \
+        libxi-dev libxss-dev libxtst-dev libxkbcommon-dev \
+        libwayland-dev libdecor-0-dev wayland-protocols \
+        libdrm-dev libgbm-dev libgl1-mesa-dev libgles2-mesa-dev \
+        libegl1-mesa-dev libvulkan-dev \
+        libdbus-1-dev libibus-1.0-dev libudev-dev liburing-dev \
+        libfribidi-dev libthai-dev; \
+    rm -rf /var/lib/apt/lists/*
+
+# Unversioned clang, clang-cl, lld-link, llvm-lib, llvm-rc and friends.
+ENV PATH=/usr/lib/llvm-${LLVM_VERSION}/bin:${PATH} \
+    CC=clang \
+    CXX=clang++
+
+RUN set -eux; \
+    case "$(uname -m)" in \
+        x86_64)  arch=x86_64;  sha="${XWIN_SHA256_X86_64}" ;; \
+        aarch64) arch=aarch64; sha="${XWIN_SHA256_AARCH64}" ;; \
+        *) echo "unsupported architecture $(uname -m)"; exit 1 ;; \
+    esac; \
+    name="xwin-${XWIN_VERSION}-${arch}-unknown-linux-musl"; \
+    curl -fsSL -o /tmp/xwin.tar.gz \
+        "https://github.com/Jake-Shadle/xwin/releases/download/${XWIN_VERSION}/${name}.tar.gz"; \
+    echo "${sha}  /tmp/xwin.tar.gz" | sha256sum -c -; \
+    tar -xzf /tmp/xwin.tar.gz -C /usr/local/bin --strip-components=1 "${name}/xwin"; \
+    rm /tmp/xwin.tar.gz; \
+    # Empty mount point for the Windows SDK volume. A new named volume copies
+    # this ownership, so the vscode user can write to it.
+    mkdir -p /opt/xwin; \
+    chown vscode:vscode /opt/xwin; \
+    clang --version; clang-cl --version; lld-link --version; xwin --version
