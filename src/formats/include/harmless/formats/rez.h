@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <harmless/core/path.h>
 #include <harmless/core/reader.h>
 
 #include <cstddef>
@@ -66,8 +67,5 @@ private:
     std::vector<Entry> entries_;
     std::unordered_map<std::string, std::size_t> index_; // folded path -> entry
 };
-
-// The key find() uses: ASCII lower case, '/' as '\', no leading separators.
-std::string fold_path(std::string_view path);
 
 } // namespace harmless::rez

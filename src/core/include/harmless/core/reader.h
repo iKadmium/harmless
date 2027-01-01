@@ -45,4 +45,33 @@ private:
     std::span<const std::byte> data_;
 };
 
+// A window onto part of another reader, such as one file inside a disc image.
+// The base reader must outlive it. A window that runs past the end of the
+// base is clamped to it.
+class RangeReader final : public RandomAccessReader {
+public:
+    RangeReader(RandomAccessReader& base, std::uint64_t offset, std::uint64_t size)
+        : base_(&base), offset_(offset)
+    {
+        const std::uint64_t total = base.size();
+        offset_ = offset < total ? offset : total;
+        size_ = size < total - offset_ ? size : total - offset_;
+    }
+
+    std::uint64_t size() const override { return size_; }
+
+    bool read_at(std::uint64_t offset, std::span<std::byte> dest) override
+    {
+        if (offset > size_ || dest.size() > size_ - offset) {
+            return false;
+        }
+        return base_->read_at(offset_ + offset, dest);
+    }
+
+private:
+    RandomAccessReader* base_;
+    std::uint64_t offset_;
+    std::uint64_t size_;
+};
+
 } // namespace harmless

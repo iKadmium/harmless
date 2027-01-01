@@ -67,6 +67,12 @@ empty and no file has keys. NOLF2's `GAME.REZ` has 24 empty directories
 (size 0) whose offsets coincide with other blocks, so a reader must not treat a
 repeated offset as a cycle when the directory is empty.
 
+Players may have disc images rather than an installed game, so the data layer
+reads archives straight from ISO 9660 images (`src/formats/iso9660.cpp`).
+Verified 2027-01-01: `isols` lists all four NOLF1 GOTY and NOLF2 disc images
+identically to 7-Zip, using their Joliet names, and `rezls --iso` reads the
+archives inside them identically to extracted copies.
+
 On the discs, NOLF1's archives are plain files (`Data/` on both CDs). Of
 NOLF2's, only `GAME.REZ` is; the rest are inside InstallShield cabinets
 (`DATA2.CAB`, `data3.cab`), and `Update_v1x3.rez` comes from the 1.3 patch, not

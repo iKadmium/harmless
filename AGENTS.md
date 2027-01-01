@@ -24,8 +24,9 @@ macOS is not a target, though our best NOLF2 starting point is a macOS port.
 ## Status
 
 Early scaffolding: a CMake build, SDL3 (pinned in
-`cmake/HarmlessDependencies.cmake`), a `.rez` reader with synthetic tests, and
-the `rezls` tool. No engine or game code yet.
+`cmake/HarmlessDependencies.cmake`), readers for `.rez` archives and ISO 9660
+disc images with synthetic tests, and the `rezls` and `isols` tools. No engine
+or game code yet.
 
 Build and test in the dev container:
 
@@ -34,6 +35,8 @@ cmake --preset linux-clang
 cmake --build --preset linux-clang-debug
 ctest --preset linux-clang-debug
 build/linux-clang/tools/rezls/Debug/rezls <archive.rez>
+build/linux-clang/tools/rezls/Debug/rezls --iso <disc.iso> <path/in/disc.rez>
+build/linux-clang/tools/isols/Debug/isols <disc.iso>
 ```
 
 On Windows, run the same commands from a Visual Studio developer shell with the

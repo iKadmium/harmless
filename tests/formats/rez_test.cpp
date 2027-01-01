@@ -188,8 +188,8 @@ TEST(rez_rejects_directory_cycle)
     CHECK(open_error(bytes) == Error::corrupt_directory);
 }
 
-TEST(rez_fold_path)
+TEST(fold_path_normalises_game_paths)
 {
-    CHECK(harmless::rez::fold_path("/Worlds/A.DAT") == "worlds\\a.dat");
-    CHECK(harmless::rez::fold_path("\\\\X") == "x");
+    CHECK(harmless::fold_path("/Worlds/A.DAT") == "worlds\\a.dat");
+    CHECK(harmless::fold_path("\\\\X") == "x");
 }
