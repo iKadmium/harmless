@@ -66,6 +66,19 @@ These belong to the project owner. Record the outcome here.
 - **2. Our own code** is GPL-3.0-or-later, with a section 7 exception that allows
   combining it with LithTech and NOLF code. See `LICENSING.md`.
 
+**Decided 2027-01-01**
+
+- **3a. Oldest Android version** is Android 10 (API 29), set by
+  `ANDROID_PLATFORM` in `CMakePresets.json`. Nothing depends on it yet, and
+  SDL3 itself needs only Android 5.0, so it can be lowered if a player's
+  handheld needs it. This is the minimum only: the APK, when there is one,
+  should target a current version, because recent Android refuses to install
+  apps with a very old target.
+
+The owner's test devices are Snapdragon 8 Gen 2, 3 and 4 and 7 Gen 4. None is
+a low-end handheld, so decision 3's test on the weakest one still needs a
+device.
+
 **Still open**
 
 | # | Decision | Options | Recommendation |

@@ -3,9 +3,14 @@
 
 #include "test.h"
 
+#include <climits>
 #include <cstdio>
 #include <cstring>
 #include <vector>
+
+// Legacy code assumes this. ARM64 Linux and Android need -fsigned-char for it
+// (porting-hazards.md, "Data model").
+static_assert(CHAR_MIN < 0, "plain char must be signed: build with harmless::options");
 
 namespace harmless::test {
 namespace {

@@ -12,3 +12,17 @@ target_include_directories(harmless_tests PRIVATE .)
 target_link_libraries(harmless_tests PRIVATE harmless::formats harmless::options)
 
 add_test(NAME harmless_tests COMMAND harmless_tests)
+
+if(ANDROID)
+    # Without Android's dynamic linker, QEMU can run the tests on the build
+    # machine (CMAKE_CROSSCOMPILING_EMULATOR in the preset).
+    target_link_options(harmless_tests PRIVATE -static)
+
+    # Android devices may use 16 KB pages (porting-hazards.md, "Android").
+    # Add every shipped library or program here.
+    add_test(NAME android_page_alignment
+        COMMAND ${CMAKE_COMMAND}
+            -DREADELF=${CMAKE_READELF}
+            "-DFILES=$<TARGET_FILE:harmless_tests>$<$<TARGET_EXISTS:dtxtool>:,$<TARGET_FILE:dtxtool>>"
+            -P ${PROJECT_SOURCE_DIR}/cmake/CheckPageAlignment.cmake)
+endif()

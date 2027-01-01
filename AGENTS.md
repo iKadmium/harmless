@@ -45,7 +45,15 @@ output out of the repository: it is game data.
 
 On Windows, run the same commands from a Visual Studio developer shell with the
 `windows-msvc` presets. CI builds with warnings as errors
-(`-DHARMLESS_WARNINGS_AS_ERRORS=ON`) on Linux and Windows, AMD64 and ARM64.
+(`-DHARMLESS_WARNINGS_AS_ERRORS=ON`) on Linux and Windows, AMD64 and ARM64,
+and on Android ARM64.
+
+For Android, use the `android-arm64` presets in the dev container (x86-64
+hosts only: Google ships no ARM64 Linux NDK). Tests are linked statically and
+run under QEMU, so they need no device. That covers our code on Android's C
+library, not Android's system libraries, graphics or app lifecycle. There is
+no APK yet. Add each shipped library to the `android_page_alignment` test in
+`tests/CMakeLists.txt`.
 
 Layout: `src/<component>/` with public headers in
 `include/harmless/<component>/`. `core` has shared types, `formats` has file
@@ -62,7 +70,8 @@ environment you used.
 
 - **Open it** with VS Code's Dev Containers extension ("Reopen in Container"),
   or `devcontainer up --workspace-folder .`. The image has Clang, CMake, Ninja
-  and SDL3's Linux build dependencies; SDL3 itself will be pinned by the build.
+  and SDL3's Linux build dependencies, plus the Android NDK. The build pins
+  SDL3 itself. Do not publish the image: the NDK has its own licence terms.
 - **Windows builds** use Visual Studio and the Windows SDK on a Windows host.
   In the container they cross-compile with `clang-cl` and `lld-link` against
   the MSVC CRT and Windows SDK from [xwin](https://github.com/Jake-Shadle/xwin).

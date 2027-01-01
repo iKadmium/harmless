@@ -26,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build dev container image
-        run: docker build -t harmless-dev .devcontainer
+        run: docker build --target base -t harmless-dev .devcontainer
       - name: Build and test
         run: |
           docker run --rm --user "$(id -u):$(id -g)" \
@@ -35,6 +35,21 @@ jobs:
               cmake --preset linux-clang -DHARMLESS_WARNINGS_AS_ERRORS=ON
               cmake --build --preset linux-clang-debug
               ctest --preset linux-clang-debug'
+
+  android:
+    name: Android arm64
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build dev container image
+        run: docker build -t harmless-dev .devcontainer
+      - name: Build and test
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)"             -v "$PWD:/workspaces/harmless" -w /workspaces/harmless harmless-dev bash -c '
+              set -e
+              cmake --preset android-arm64 -DHARMLESS_WARNINGS_AS_ERRORS=ON
+              cmake --build --preset android-arm64-debug
+              ctest --preset android-arm64-debug'
 
   windows:
     name: Windows ${{ matrix.arch }}
