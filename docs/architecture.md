@@ -79,6 +79,15 @@ The owner's test devices are Snapdragon 8 Gen 2, 3 and 4 and 7 Gen 4. None is
 a low-end handheld, so decision 3's test on the weakest one still needs a
 device.
 
+**Evidence so far for decision 3** (`tools/probe`, 2027-01-01, Windows 11, AMD
+Radeon 860M, driver 32.0.22076.3001, SDL 3.4.22). SDL_GPU draws the same frame
+through Vulkan and Direct3D 12, and both survive resizing and minimising. On
+Vulkan, every swapchain rebuild (each resize, minimise or restore) stalls for
+2.0 s. Direct3D 12, SDL's default on Windows, does not. Vsync and Vulkan overlay
+layers are ruled out; whether SDL or the driver is at fault is not known. Android
+uses Vulkan, so check rotation and resume there. Only copies and scaling have
+been tried, not shaders or depth.
+
 **Still open**
 
 | # | Decision | Options | Recommendation |

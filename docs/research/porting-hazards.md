@@ -108,6 +108,12 @@ Retail code misbehaves at high frame rates (documented in both
 and the player's walking speed changes. Fix the cause or cap the rate; do not ship an uncapped
 loop without checking these.
 
+`harmless::FramePacer` enforces a minimum frame time, so no single frame is
+shorter than the cap allows. A 100 fps cap does not divide evenly into common
+refresh rates: on a 120 Hz screen with vsync, frames are shown for uneven times
+(expected, not measured). Fixing the simulation step and drawing in between is
+the better cure once we have a simulation.
+
 ## Android (expected)
 
 - Libraries must support 16 KB pages; never assume 4096. NDK r30 aligns for

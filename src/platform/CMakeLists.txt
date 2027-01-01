@@ -3,7 +3,10 @@
 
 # The only component that calls SDL or the OS directly.
 add_library(harmless_platform STATIC
-    file_reader.cpp)
+    application.cpp
+    canvas.cpp
+    file_reader.cpp
+    presenter.cpp)
 add_library(harmless::platform ALIAS harmless_platform)
 target_include_directories(harmless_platform PUBLIC include)
 target_link_libraries(harmless_platform
