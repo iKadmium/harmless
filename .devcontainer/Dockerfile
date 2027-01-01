@@ -20,6 +20,8 @@ RUN set -eux; \
         clangd-${LLVM_VERSION} clang-format-${LLVM_VERSION} \
         clang-tidy-${LLVM_VERSION} \
         cmake ninja-build pkg-config git-lfs gdb ccache \
+        # Game data preparation (tools/prepare-data.sh)
+        7zip unshield \
         # SDL3 build dependencies (SDL docs/README-linux.md)
         libasound2-dev libpulse-dev libpipewire-0.3-dev libjack-dev \
         libsndio-dev libaudio-dev \

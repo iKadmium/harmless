@@ -68,9 +68,14 @@ environment you used.
   `harmless-xwin` Docker volume at `/opt/xwin`, never in the image or the
   repository.
 - **Game data** goes in `gamedata/nolf1/` and `gamedata/nolf2/` at the repository
-  root: the retail disc images (`.iso`), or files extracted from them.
-  `gamedata/` is git-ignored and appears in the container with the rest of the
-  workspace. Never copy game data into an image.
+  root: the retail disc images (`.iso`). `gamedata/` is git-ignored and
+  appears in the container with the rest of the workspace. Never copy game
+  data into an image. Prepare an install-like folder from the images with
+  `tools/prepare-data.sh nolf1 gamedata/nolf1` (and `nolf2`), which writes
+  `gamedata/<game>/install/`. Check it against a reference's list with
+  `tools/prepare-data.sh check gamedata/nolf2/install
+  references/nolf2src/build/retail-files.txt`. NOLF2 also needs
+  `Update_v1x3.rez` from the 1.3 update, which is not on the discs.
 
 ## Read first
 

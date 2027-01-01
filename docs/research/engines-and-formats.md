@@ -73,6 +73,15 @@ Verified 2027-01-01: `isols` lists all four NOLF1 GOTY and NOLF2 disc images
 identically to 7-Zip, using their Joliet names, and `rezls --iso` reads the
 archives inside them identically to extracted copies.
 
+`tools/prepare-data.sh` turns the disc images into an install-like folder,
+with 7-Zip and unshield (1.5.1, MIT; it reads NOLF2's InstallShield 6
+cabinets). Verified 2027-01-01 against the nolffan `retail-files.txt` lists
+(size and SHA-256): from the NOLF1 GOTY images all 15 prepared files match;
+from the NOLF2 images the five archives and four movies match, and
+`autoexec.cfg` and `Profiles/Default.prf` differ. The list describes the game
+after the 1.3 update, which replaces those two (inferred from the list, not
+checked against the update).
+
 On the discs, NOLF1's archives are plain files (`Data/` on both CDs). Of
 NOLF2's, only `GAME.REZ` is; the rest are inside InstallShield cabinets
 (`DATA2.CAB`, `data3.cab`), and `Update_v1x3.rez` comes from the 1.3 patch, not
