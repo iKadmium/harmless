@@ -25,8 +25,9 @@ macOS is not a target, though our best NOLF2 starting point is a macOS port.
 
 Early scaffolding: a CMake build, SDL3 (pinned in
 `cmake/HarmlessDependencies.cmake`), readers for `.rez` archives, ISO 9660
-disc images and `.dtx` textures with synthetic tests, and the `rezls`, `isols`
-and `dtxtool` tools. No engine or game code yet.
+disc images and `.dtx` textures with synthetic tests, a platform layer (window,
+input, frame pacing), and the `rezls`, `isols`, `dtxtool` and `probe` tools. No
+engine or game code yet.
 
 Build and test in the dev container:
 
@@ -39,6 +40,11 @@ build/linux-clang/tools/rezls/Debug/rezls --iso <disc.iso> <path/in/disc.rez>
 build/linux-clang/tools/isols/Debug/isols <disc.iso>
 build/linux-clang/tools/dtxtool/Debug/dtxtool scan gamedata/nolf2/install/*.REZ
 ```
+
+`probe` opens a window and shows the GPU, input and frame times; run it on the
+host, as the container has no display. `probe --frames 200 --screenshot out.bmp`
+runs unattended and saves the last frame. Tests do not cover SDL_GPU, so run it
+after changing `src/platform/presenter.cpp`.
 
 `dtxtool bmp` decodes a texture to an image for checking by eye. Keep its
 output out of the repository: it is game data.
@@ -58,7 +64,7 @@ no APK yet. Add each shipped library to the `android_page_alignment` test in
 Layout: `src/<component>/` with public headers in
 `include/harmless/<component>/`. `core` has shared types, `formats` has file
 format readers (no SDL or OS calls), and `platform` is the only component that
-calls SDL. Tests are in `tests/`, developer tools in `tools/`.
+calls SDL. Its headers hide SDL types: use `platform/event.h` for input. Tests are in `tests/`, developer tools in `tools/`.
 
 ## Development environment
 
@@ -145,6 +151,7 @@ most often:
 
 Conventions:
 
+- Graphics are Vulkan only, on every system. Do not add another backend.
 - Keep platform code behind the platform layer. Gameplay code gets no
   `#ifdef _WIN32` and does not call SDL.
 - Keep changes to legacy files small and do not reformat them, so they can

@@ -3,4 +3,5 @@
 
 add_subdirectory(dtxtool)
 add_subdirectory(isols)
+add_subdirectory(probe)
 add_subdirectory(rezls)
